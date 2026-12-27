@@ -8,7 +8,7 @@
 
 - Windows 10/11（64 位主机，可构建 x64 和 x86 插件）
 - 已安装 x64dbg 或 x32dbg 调试器
-- Visual Studio 2022 with C++ Desktop Development 工作负载
+- Visual Studio 2022 or 2026 with C++ Desktop Development 工作负载
 - CMake 3.15+
 - vcpkg 包管理器
 

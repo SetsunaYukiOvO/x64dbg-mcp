@@ -47,7 +47,7 @@ A Model Context Protocol (MCP) server implementation for x64dbg and x32dbg, enab
 
 - **Windows 10/11** (64-bit host; supports building both x64 and x86 plugins)
 - **CMake** 3.15 or higher
-- **Visual Studio 2022** with C++ Desktop Development workload
+- **Visual Studio 2022 or 2026** with C++ Desktop Development workload
 - **vcpkg** - Package manager for C++ libraries
 - **Git** - For cloning the repository
 
