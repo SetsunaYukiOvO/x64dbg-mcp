@@ -8,7 +8,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 ## Build and development commands
 
 ### Prerequisites
-- Windows 10/11, Visual Studio 2022 (Desktop C++ workload), CMake >= 3.15
+- Windows 10/11, Visual Studio 2022 or 2026 (Desktop C++ workload), CMake >= 3.15
 - vcpkg with `nlohmann-json` available (repo uses `vcpkg.json`)
 - `VCPKG_ROOT` environment variable (defaults to `C:\vcpkg` in `build.bat`)
 

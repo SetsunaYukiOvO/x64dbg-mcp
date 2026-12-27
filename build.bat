@@ -50,7 +50,20 @@ if not exist "%VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake" (
 )
 set VCPKG_TOOLCHAIN=%VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake
 
+REM Select the Visual Studio generator (prefer 2022, fall back to 2026).
+REM Set XDBG_VS_GENERATOR to override.
+if defined XDBG_VS_GENERATOR goto :generator_done
+set "XDBG_VS_GENERATOR=Visual Studio 17 2022"
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist "%VSWHERE%" goto :generator_done
+set "VS_MAJOR="
+call :find_vs 17
+if not defined VS_MAJOR call :find_vs 18
+if "%VS_MAJOR%"=="18" set "XDBG_VS_GENERATOR=Visual Studio 18 2026"
+:generator_done
+
 echo Using vcpkg: %VCPKG_ROOT%
+echo Generator: %XDBG_VS_GENERATOR%
 echo Build config: %BUILD_CONFIG%
 if "%BUILD_X64%"=="1" (
     echo Build x64: yes
@@ -84,13 +97,20 @@ if "%BUILD_X86%"=="1" (
 
 goto :done
 
+:find_vs
+REM Run from the installer directory: for /f mishandles a quoted program path here.
+pushd "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer"
+for /f "usebackq delims=" %%i in (`.\vswhere.exe -products * -version "[%1.0,%1.99]" -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS_MAJOR=%1"
+popd
+exit /b 0
+
 :build_x64
 echo ========================================
 echo Building x64
 echo ========================================
 echo.
 
-cmake -B build_x64 -G "Visual Studio 17 2022" -A x64 -DCMAKE_TOOLCHAIN_FILE="%VCPKG_TOOLCHAIN%" -DCMAKE_BUILD_TYPE=%BUILD_CONFIG% -DVCPKG_TARGET_TRIPLET=x64-windows -DXDBG_ARCH=x64
+cmake -B build_x64 -G "%XDBG_VS_GENERATOR%" -A x64 -DCMAKE_TOOLCHAIN_FILE="%VCPKG_TOOLCHAIN%" -DCMAKE_BUILD_TYPE=%BUILD_CONFIG% -DVCPKG_TARGET_TRIPLET=x64-windows -DXDBG_ARCH=x64
 
 if errorlevel 1 (
     echo [ERROR] x64 configure failed
@@ -120,7 +140,7 @@ echo Building x86
 echo ========================================
 echo.
 
-cmake -B build_x86 -G "Visual Studio 17 2022" -A Win32 -DCMAKE_TOOLCHAIN_FILE="%VCPKG_TOOLCHAIN%" -DCMAKE_BUILD_TYPE=%BUILD_CONFIG% -DVCPKG_TARGET_TRIPLET=x86-windows -DXDBG_ARCH=x86
+cmake -B build_x86 -G "%XDBG_VS_GENERATOR%" -A Win32 -DCMAKE_TOOLCHAIN_FILE="%VCPKG_TOOLCHAIN%" -DCMAKE_BUILD_TYPE=%BUILD_CONFIG% -DVCPKG_TARGET_TRIPLET=x86-windows -DXDBG_ARCH=x86
 
 if errorlevel 1 (
     echo [ERROR] x86 configure failed
